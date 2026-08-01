@@ -478,6 +478,28 @@
   .related-grid { grid-template-columns: 1fr; }
   .replies { margin-left: 15px; }
 }
+
+.ticket-nav{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #ec4899, #f472b6);
+    padding: 6px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: .2s;
+    font-size: .8rem;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+}
+
+.ticket-nav:hover{
+    opacity: .9;
+    transform: scale(.98);
+    color: #fff;
+}
 </style>
 </head>
 
@@ -509,23 +531,29 @@
       </div>
     </div>
 
-    <div class="nav-right">
-      <div class="search">
+   <div class="nav-right">
+
+    <div class="search">
         <i class="fas fa-search"></i>
         <input type="text" id="searchInput" placeholder="Cari berita, artis, film...">
-      </div>
+    </div>
 
-      <div class="profile" id="profileBtn" style="cursor: pointer;">
+    <a href="{{ route('frontend.ticket.index') }}" class="ticket-nav">
+    <i class="fas fa-ticket-alt"></i>
+    <span>Tiket Film</span>
+</a>
+
+    <div class="profile" id="profileBtn" style="cursor: pointer;">
         <i class="fas fa-user-circle"></i>
         <span id="profileName">
-          @auth
-            {{ auth()->user()->name }}
-          @else
-            Daftar/Masuk
-          @endauth
+            @auth
+                {{ auth()->user()->name }}
+            @else
+                Daftar/Masuk
+            @endauth
         </span>
-      </div>
     </div>
+</div>
   </div>
 </header>
 

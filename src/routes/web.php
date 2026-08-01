@@ -9,6 +9,7 @@ use App\Http\Controllers\Frontend\CommentController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\TagController;
+use App\Http\Controllers\Frontend\TicketController;
 use App\Http\Controllers\FrontendController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,9 @@ Route::get('/artikel/{article:slug}', [ArticleController::class, 'show'])
 
 Route::get('/rilis/{article:slug}', [ArticleController::class, 'release'])
     ->name('frontend.release.show');
+
+Route::get('/tickets', [TicketController::class, 'index'])
+    ->name('frontend.ticket.index');    
 
 Route::get('/kategori/{category:slug}', [CategoryController::class, 'show'])
     ->name('frontend.category.show');

@@ -343,6 +343,29 @@
   .rilis-hero { height: 350px; }
   .info-grid { grid-template-columns: 1fr; }
 }
+
+.ticket-nav{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #ec4899, #f472b6);
+    padding: 6px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: .2s;
+    font-size: .8rem;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+    border: none;
+}
+
+.ticket-nav:hover{
+    opacity: .9;
+    transform: scale(.98);
+    color: #fff;
+}
+
 </style>
 </head>
 
@@ -373,22 +396,28 @@
     </div>
 
     <div class="nav-right">
-      <div class="search">
+
+    <div class="search">
         <i class="fas fa-search"></i>
         <input type="text" id="searchInput" placeholder="Cari berita, artis, film...">
-      </div>
+    </div>
 
-      <div class="profile" id="profileBtn" style="cursor: pointer;">
+    <a href="{{ route('frontend.ticket.index') }}" class="ticket-nav">
+    <i class="fas fa-ticket-alt"></i>
+    <span>Tiket Film</span>
+</a>
+
+    <div class="profile" id="profileBtn" style="cursor: pointer;">
         <i class="fas fa-user-circle"></i>
         <span id="profileName">
-          @auth
-            {{ auth()->user()->name }}
-          @else
-            Daftar/Masuk
-          @endauth
+            @auth
+                {{ auth()->user()->name }}
+            @else
+                Daftar/Masuk
+            @endauth
         </span>
-      </div>
     </div>
+</div>
   </div>
 </header>
 
@@ -561,38 +590,6 @@
 
           {!! $article->content !!}
         </div>
-
-        @if (isset($relatedArticles) && $relatedArticles->count())
-        <div class="related-section">
-          <h3>
-            <i class="fas fa-tags"></i>
-            Konten dengan Topik Terkait
-          </h3>
-
-          <div class="related-grid">
-            @foreach ($relatedArticles as $related)
-              <a href="{{ $related->type === 'release'
-                  ? route('frontend.release.show', $related->slug)
-                  : route('frontend.article.show', $related->slug) }}"
-                class="related-card">
-
-                <img
-                  src="{{ $related->image ? asset('storage/' . $related->image) : 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1925&auto=format' }}"
-                  alt="{{ $related->title }}"
-                >
-
-                <div class="related-card-content">
-                  <span>
-                    {{ $related->type === 'release' ? 'Rilis Film' : ($related->category?->name ?? 'Entertainment') }}
-                  </span>
-
-                  <h4>{{ $related->title }}</h4>
-                </div>
-              </a>
-            @endforeach
-          </div>
-        </div>
-      @endif
 
         <div class="share-section">
           <span class="share-label">Bagikan:</span>

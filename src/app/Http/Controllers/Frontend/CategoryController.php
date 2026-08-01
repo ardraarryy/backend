@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -22,7 +21,7 @@ class CategoryController extends Controller
         $breakingArticles = Article::query()
             ->with(['category', 'user'])
             ->published()
-            ->article()
+            ->where('category_id', $category->id)
             ->where('is_breaking', true)
             ->latest('published_at')
             ->take(6)
@@ -31,6 +30,7 @@ class CategoryController extends Controller
         $trendingArticles = Article::query()
             ->with(['category', 'user'])
             ->published()
+            ->where('category_id', $category->id)
             ->where('is_trending', true)
             ->latest('published_at')
             ->take(5)
@@ -39,37 +39,56 @@ class CategoryController extends Controller
         $featuredArticle = Article::query()
             ->with(['category', 'user'])
             ->published()
-            ->article()
             ->where('category_id', $category->id)
             ->where('is_featured', true)
             ->latest('published_at')
             ->first();
 
+        /*
+         * Data utama kategori.
+         * Tidak memakai ->article()
+         * Tidak memakai ->release()
+         *
+         * Jadi semua konten yang memiliki category_id ini akan tampil,
+         * baik Artikel Berita maupun Info Rilis Film.
+         */
         $latestArticles = Article::query()
-            ->with(['category', 'user'])
+            ->with(['category', 'user', 'tags'])
             ->published()
-            ->article()
             ->where('category_id', $category->id)
             ->latest('published_at')
-            ->paginate(9);
+            ->take(48)
+            ->get();
+
+        /*
+         * Dikosongkan agar halaman kategori tidak menampilkan section
+         * Info Rilis Film secara terpisah.
+         *
+         * Rilis film tetap muncul di bagian konten kategori utama
+         * karena $latestArticles sudah mengambil semua type.
+         */
+        $latestReleases = collect();
 
         $popularTags = Tag::query()
-            ->withCount('articles')
+            ->withCount([
+                'articles' => function ($query) {
+                    $query->published();
+                },
+            ])
             ->orderByDesc('articles_count')
             ->take(12)
             ->get();
-        
+
         $stats = [
             'articles' => Article::query()
                 ->published()
-                ->article()
                 ->where('category_id', $category->id)
                 ->count(),
 
             'trending' => Article::query()
                 ->published()
-                ->where('is_trending', true)
                 ->where('category_id', $category->id)
+                ->where('is_trending', true)
                 ->count(),
 
             'categories' => Category::query()
@@ -84,6 +103,7 @@ class CategoryController extends Controller
             'trendingArticles',
             'featuredArticle',
             'latestArticles',
+            'latestReleases',
             'popularTags',
             'stats'
         ));
